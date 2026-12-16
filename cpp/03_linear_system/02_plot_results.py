@@ -5,6 +5,7 @@ SERIES = [
     ("C++", "results/cpp.txt", "#0072B2"),
     ("Python (NumPy)", "results/numpy.txt", "#E69F00"),
     ("Python (native)", "results/native.txt", "#009E73"),
+    ("Julia", "../../julia/03_linear_system/results/julia.txt", "#CC79A7"),
 ]
 
 fig, (ax_error, ax_time) = plt.subplots(1, 2, figsize=(13, 5))
