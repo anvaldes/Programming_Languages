@@ -6,6 +6,7 @@ SERIES = [
     ("Python (NumPy)", "results/numpy.txt", "#E69F00"),
     ("Python (native)", "results/native.txt", "#009E73"),
     ("Julia", "../../julia/03_linear_system/results/julia.txt", "#CC79A7"),
+    ("C", "../../c/03_linear_system/results/c.txt", "#D55E00"),
 ]
 
 fig, (ax_error, ax_time) = plt.subplots(1, 2, figsize=(13, 5))

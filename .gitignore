@@ -3,9 +3,15 @@ cpp/**
 !cpp/**/
 !cpp/**/*.*
 
-# C++: other build files
+# C: ignore compiled programs (files without extension)
+c/**
+!c/**/
+!c/**/*.*
+
+# Compiled files
 *.o
 *.out
+*.so
 *.dSYM/
 build/
 
