@@ -8,12 +8,20 @@ c/**
 !c/**/
 !c/**/*.*
 
+# Rust: ignore compiled programs (files without extension)
+rust/**
+!rust/**/
+!rust/**/*.*
+
 # Compiled files
 *.o
 *.out
 *.so
 *.dSYM/
 build/
+
+# Rust (Cargo)
+target/
 
 # Python
 __pycache__/
