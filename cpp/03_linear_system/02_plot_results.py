@@ -9,6 +9,7 @@ SERIES = [
     ("C", "../../c/03_linear_system/results/c.txt", "#D55E00"),
     ("Rust", "../../rust/03_linear_system/results/rust.txt", "#56B4E9"),
     ("Scala", "../../scala/03_linear_system/results/scala.txt", "#6A3D9A"),
+    ("Assembly", "../../assembly/03_linear_system/results/assembly.txt", "#999933"),
 ]
 
 fig, (ax_error, ax_time) = plt.subplots(1, 2, figsize=(13, 5))
