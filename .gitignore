@@ -23,6 +23,11 @@ build/
 # Rust (Cargo)
 target/
 
+# Scala
+.scala-build/
+.bsp/
+.metals/
+
 # Python
 __pycache__/
 *.pyc
