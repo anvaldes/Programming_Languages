@@ -13,6 +13,11 @@ rust/**
 !rust/**/
 !rust/**/*.*
 
+# Assembly: ignore compiled programs (files without extension)
+assembly/**
+!assembly/**/
+!assembly/**/*.*
+
 # Compiled files
 *.o
 *.out
