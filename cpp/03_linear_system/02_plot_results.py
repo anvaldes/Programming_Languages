@@ -10,6 +10,8 @@ SERIES = [
     ("Rust", "../../rust/03_linear_system/results/rust.txt", "#56B4E9"),
     ("Scala", "../../scala/03_linear_system/results/scala.txt", "#6A3D9A"),
     ("Assembly", "../../assembly/03_linear_system/results/assembly.txt", "#999933"),
+    ("Fortran", "../../fortran/03_linear_system/results/fortran.txt", "#882255"),
+    ("Fortran (LAPACK)", "../../fortran/03_linear_system/results/lapack.txt", "#44AA99"),
 ]
 
 fig, (ax_error, ax_time) = plt.subplots(1, 2, figsize=(13, 5))

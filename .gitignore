@@ -18,10 +18,16 @@ assembly/**
 !assembly/**/
 !assembly/**/*.*
 
+# Fortran: ignore compiled programs (files without extension)
+fortran/**
+!fortran/**/
+!fortran/**/*.*
+
 # Compiled files
 *.o
 *.out
 *.so
+*.mod
 *.dSYM/
 build/
 
