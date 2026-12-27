@@ -39,6 +39,15 @@ target/
 .bsp/
 .metals/
 
+# MATLAB / Octave
+*.asv
+octave-workspace
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
 # Python
 __pycache__/
 *.pyc

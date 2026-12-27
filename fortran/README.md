@@ -184,14 +184,17 @@ the other languages. To generate those again, see
 [`c/README.md`](../c/README.md#03_linear_system),
 [`rust/README.md`](../rust/README.md#03_linear_system),
 [`julia/README.md`](../julia/README.md#03_linear_system),
-[`scala/README.md`](../scala/README.md#03_linear_system) and
-[`assembly/README.md`](../assembly/README.md#03_linear_system). Then run:
+[`scala/README.md`](../scala/README.md#03_linear_system),
+[`assembly/README.md`](../assembly/README.md#03_linear_system),
+[`matlab/README.md`](../matlab/README.md#03_linear_system) and
+[`r/README.md`](../r/README.md#03_linear_system). Then run this from the root of the
+repository:
 
 ```bash
-cd cpp/03_linear_system
-python3 02_plot_results.py
+python3 cpp/03_linear_system/02_plot_results.py
 ```
 
-This saves the figure to `cpp/03_linear_system/results/hilbert_comparison.png` and opens it in a window.
+This saves the figure to `results/hilbert_all.png`, in the root of the repository, and opens it in a
+window. If the results of a language are missing, the script skips it.
 
-![Hilbert comparison](../cpp/03_linear_system/results/hilbert_comparison.png)
+![Hilbert comparison](../results/hilbert_all.png)

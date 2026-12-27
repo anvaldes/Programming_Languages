@@ -19,6 +19,7 @@ IMPLEMENTATIONS = [
     ("Scala", "scala/03_linear_system/results/scala.txt", "#6A3D9A", "--"),
     ("MATLAB/Octave", "matlab/03_linear_system/results/matlab.txt", "#AA3377", ":"),
     ("Python (native)", "cpp/03_linear_system/results/native.txt", "#009E73", ":"),
+    ("R", "r/03_linear_system/results/r.txt", "#EE3377", ":"),
 ]
 
 # Optimized libraries, drawn thicker so they stand out
@@ -26,6 +27,7 @@ LIBRARIES = [
     ("Fortran (LAPACK)", "fortran/03_linear_system/results/lapack.txt", "#44AA99", "-"),
     ("Python (NumPy)", "cpp/03_linear_system/results/numpy.txt", "#E69F00", "-"),
     ("MATLAB/Octave (A \\ b)", "matlab/03_linear_system/results/backslash.txt", "#BBCC33", "-"),
+    ("R (solve)", "r/03_linear_system/results/r_solve.txt", "#117733", "-"),
 ]
 
 
