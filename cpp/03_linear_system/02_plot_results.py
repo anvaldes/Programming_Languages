@@ -20,6 +20,7 @@ IMPLEMENTATIONS = [
     ("MATLAB/Octave", "matlab/03_linear_system/results/matlab.txt", "#AA3377", ":"),
     ("Python (native)", "cpp/03_linear_system/results/native.txt", "#009E73", ":"),
     ("R", "r/03_linear_system/results/r.txt", "#EE3377", ":"),
+    ("Java", "java/03_linear_system/results/java.txt", "#BB5566", "--"),
 ]
 
 # Optimized libraries, drawn thicker so they stand out

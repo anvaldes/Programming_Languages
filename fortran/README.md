@@ -186,8 +186,9 @@ the other languages. To generate those again, see
 [`julia/README.md`](../julia/README.md#03_linear_system),
 [`scala/README.md`](../scala/README.md#03_linear_system),
 [`assembly/README.md`](../assembly/README.md#03_linear_system),
-[`matlab/README.md`](../matlab/README.md#03_linear_system) and
-[`r/README.md`](../r/README.md#03_linear_system). Then run this from the root of the
+[`matlab/README.md`](../matlab/README.md#03_linear_system),
+[`r/README.md`](../r/README.md#03_linear_system) and
+[`java/README.md`](../java/README.md#03_linear_system). Then run this from the root of the
 repository:
 
 ```bash
