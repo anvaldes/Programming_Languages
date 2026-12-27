@@ -75,6 +75,85 @@ Time per solve at n = 100, from the saved results:
 - **The error does not depend on the language.** The Hilbert matrix is very ill-conditioned, so from
   n = 13 or 14 the relative error is above 1 in every version, and the solution has no correct digits.
 
+### Time relative to Python
+
+For each language and each n, the ratio is `time_language(n) / time_python(n)`, where Python is the
+native hand-written version. Below 1 is faster than Python: 0.01 means it takes 1% of the time. The
+tables show the arithmetic mean of the ratios. The benchmark starts at n = 1, so there is no n = 0.
+
+| Hand-written | Mean, n = 1–100 | Mean, n = 10–100 |
+| --- | ---: | ---: |
+| Scala | 0.0229 | 0.0103 |
+| C | 0.0121 | 0.0107 |
+| C++ | 0.0211 | 0.0120 |
+| Fortran | 0.0152 | 0.0127 |
+| Assembly | 0.0137 | 0.0127 |
+| Java | 0.0283 | 0.0140 |
+| Rust | 0.0164 | 0.0140 |
+| Julia | 0.0189 | 0.0185 |
+| R | 0.6870 | 0.3796 |
+| Python (native) | 1.0000 | 1.0000 |
+| MATLAB/Octave | 3.4971 | 1.5958 |
+
+| Library | Mean, n = 1–100 | Mean, n = 10–100 |
+| --- | ---: | ---: |
+| Fortran (LAPACK) | 0.0178 | 0.0076 |
+| Python (NumPy) | 0.1068 | 0.0217 |
+| R (`solve`) | 0.1229 | 0.0248 |
+| MATLAB/Octave (`A \ b`) | 0.1360 | 0.0723 |
+
+The mean from n = 10 leaves out the smallest systems, where fixed costs such as the function call
+weigh more than the solve itself. The ratio for every n is in
+[`results/time_ratio_vs_python.csv`](results/time_ratio_vs_python.csv). To recalculate everything
+after running a benchmark again (Python 3.9 or newer, no packages needed):
+
+```bash
+python3 cpp/03_linear_system/03_time_ratios.py
+```
+
+The script saves the CSV and prints these tables, ready to paste here.
+
+### Ranking of languages
+
+Languages ordered by their mean ratio, from fastest to slowest. Only the hand-written versions are
+ranked, because they all use the same algorithm. Neighbors with similar values are practically tied,
+because times vary between runs.
+
+The last column is the base-10 logarithm of the mean ratio (before rounding): 0 is the same time as
+Python, -1 is 10 times faster and -2 is 100 times faster. Positive values are slower than Python.
+
+**Ranking for n = 1–100**
+
+| Position | Language | Mean ratio | log10(mean ratio) |
+| ---: | --- | ---: | ---: |
+| 1 | C | 0.0121 | -1.9181 |
+| 2 | Assembly | 0.0137 | -1.8635 |
+| 3 | Fortran | 0.0152 | -1.8180 |
+| 4 | Rust | 0.0164 | -1.7858 |
+| 5 | Julia | 0.0189 | -1.7234 |
+| 6 | C++ | 0.0211 | -1.6751 |
+| 7 | Scala | 0.0229 | -1.6402 |
+| 8 | Java | 0.0283 | -1.5482 |
+| 9 | R | 0.6870 | -0.1630 |
+| 10 | Python (native) | 1.0000 | 0.0000 |
+| 11 | MATLAB/Octave | 3.4971 | 0.5437 |
+
+**Ranking for n = 10–100**
+
+| Position | Language | Mean ratio | log10(mean ratio) |
+| ---: | --- | ---: | ---: |
+| 1 | Scala | 0.0103 | -1.9881 |
+| 2 | C | 0.0107 | -1.9693 |
+| 3 | C++ | 0.0120 | -1.9224 |
+| 4 | Fortran | 0.0127 | -1.8971 |
+| 5 | Assembly | 0.0127 | -1.8949 |
+| 6 | Java | 0.0140 | -1.8541 |
+| 7 | Rust | 0.0140 | -1.8525 |
+| 8 | Julia | 0.0185 | -1.7338 |
+| 9 | R | 0.3796 | -0.4207 |
+| 10 | Python (native) | 1.0000 | 0.0000 |
+| 11 | MATLAB/Octave | 1.5958 | 0.2030 |
+
 ## Interactive page
 
 The page shows the same two charts and lets you highlight one or several languages. You need
