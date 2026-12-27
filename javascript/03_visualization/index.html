@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solving Hx = b: interactive comparison</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #0f1115;
+      color: #e6e6e6;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .hint { color: #9aa0a6; margin: 0 0 16px; font-size: 14px; }
+    .charts { display: flex; flex-wrap: wrap; gap: 16px; }
+    svg.chart { width: min(620px, 100%); height: auto; background: #161a20; border-radius: 8px; }
+    .axis text { fill: #9aa0a6; font-size: 11px; }
+    .axis line { stroke: #262b33; }
+    .label { fill: #c9ccd1; font-size: 12px; }
+    .title { fill: #e6e6e6; font-size: 14px; font-weight: 600; }
+    .limit { stroke: #6b7280; stroke-dasharray: 5 4; }
+
+    .curve { fill: none; stroke-width: 1.8; transition: stroke 0.2s, opacity 0.2s, stroke-width 0.2s; }
+    .hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
+    .dimmed g.series:not(.active) .curve { stroke: #3a3f47; opacity: 0.55; }
+    g.series.active .curve { stroke-width: 3.2; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+    .legend strong { color: #9aa0a6; font-size: 12px; font-weight: 500; margin-right: 4px; }
+    .legend button {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border: 1px solid #2a2f37; border-radius: 6px;
+      background: #1b1f26; color: #e6e6e6; font-size: 13px; cursor: pointer;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+    .dimmed .legend button.series:not(.active) { opacity: 0.35; }
+    .legend button.active { border-color: #e6e6e6; }
+    #reset { color: #9aa0a6; }
+    #info { color: #c9ccd1; font-size: 14px; min-height: 1.4em; margin-top: 12px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <h1>Solving Hx = b with the Hilbert matrix</h1>
+  <p class="hint">
+    Click a curve or a name to highlight it. Shift + click to compare several.
+    Click the background to reset.
+  </p>
+
+  <div id="legend"></div>
+  <div class="charts" id="charts"></div>
+  <div id="info"></div>
+
+  <script src="data.js"></script>
+  <script>
+    const SVG = "http://www.w3.org/2000/svg";
+    const WIDTH = 620;
+    const HEIGHT = 420;
+    const M = { top: 36, right: 16, bottom: 46, left: 64 };
+    const DASH = { solid: "", dashed: "7 4", dotted: "2 3" };
+    const selected = new Set();
+
+    // Creates an SVG element with its attributes
+    function el(tag, attrs, parent) {
+      const node = document.createElementNS(SVG, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function drawChart(key, title, yLabel) {
+      const svg = el("svg", { class: "chart", viewBox: `0 0 ${WIDTH} ${HEIGHT}` });
+
+      // Logarithmic y axis, covering every positive value
+      const values = RESULTS.flatMap((s) => s.points.map((p) => p[key])).filter((v) => v > 0);
+      const yMin = Math.floor(Math.log10(Math.min(...values)));
+      const yMax = Math.ceil(Math.log10(Math.max(...values)));
+      const x = (n) => M.left + (n / 100) * (WIDTH - M.left - M.right);
+      const y = (v) => M.top + ((yMax - Math.log10(v)) / (yMax - yMin)) * (HEIGHT - M.top - M.bottom);
+
+      // Grid lines and tick labels
+      const axis = el("g", { class: "axis" }, svg);
+      const step = Math.max(1, Math.ceil((yMax - yMin) / 8));
+      for (let p = yMin; p <= yMax; p += step) {
+        el("line", { x1: M.left, x2: WIDTH - M.right, y1: y(10 ** p), y2: y(10 ** p) }, axis);
+        el("text", { x: M.left - 8, y: y(10 ** p) + 4, "text-anchor": "end" }, axis).textContent = `1e${p}`;
+      }
+      for (let n = 0; n <= 100; n += 20) {
+        el("line", { x1: x(n), x2: x(n), y1: M.top, y2: HEIGHT - M.bottom }, axis);
+        el("text", { x: x(n), y: HEIGHT - M.bottom + 16, "text-anchor": "middle" }, axis).textContent = n;
+      }
+
+      el("text", { class: "title", x: M.left, y: 22 }, svg).textContent = title;
+      el("text", { class: "label", x: (M.left + WIDTH - M.right) / 2, y: HEIGHT - 10, "text-anchor": "middle" }, svg)
+        .textContent = "Matrix size n";
+      el("text", {
+        class: "label", "text-anchor": "middle",
+        transform: `translate(16, ${(M.top + HEIGHT - M.bottom) / 2}) rotate(-90)`,
+      }, svg).textContent = yLabel;
+
+      // Above this line the solution has no correct digits
+      if (key === "error") {
+        el("line", { class: "limit", x1: M.left, x2: WIDTH - M.right, y1: y(1), y2: y(1) }, svg);
+      }
+
+      // One curve per series, plus a wide invisible copy that is easier to click
+      for (const series of RESULTS) {
+        let d = "";
+        let command = "M";
+        for (const point of series.points) {
+          const value = point[key];
+          if (!(value > 0)) { command = "M"; continue; }   // zero cannot go on a log scale
+          d += `${command}${x(point.n).toFixed(1)},${y(value).toFixed(1)} `;
+          command = "L";
+        }
+        const group = el("g", { class: "series", "data-label": series.label }, svg);
+        el("path", { d, class: "curve", stroke: series.color, "stroke-dasharray": DASH[series.style] }, group);
+        const hit = el("path", { d, class: "hit" }, group);
+        el("title", {}, hit).textContent = series.label;
+        hit.addEventListener("click", (event) => {
+          event.stopPropagation();
+          toggle(series.label, event.shiftKey);
+        });
+      }
+
+      svg.addEventListener("click", () => { selected.clear(); update(); });
+      return svg;
+    }
+
+    function drawLegend() {
+      const legend = document.getElementById("legend");
+      for (const group of ["Hand-written", "Libraries"]) {
+        const row = document.createElement("div");
+        row.className = "legend";
+        row.innerHTML = `<strong>${group}</strong>`;
+        for (const series of RESULTS.filter((s) => s.group === group)) {
+          const button = document.createElement("button");
+          button.className = "series";
+          button.dataset.label = series.label;
+          button.innerHTML =
+            `<svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" stroke="${series.color}" ` +
+            `stroke-width="2.5" stroke-dasharray="${DASH[series.style]}"/></svg>${series.label}`;
+          button.addEventListener("click", (event) => toggle(series.label, event.shiftKey));
+          row.appendChild(button);
+        }
+        legend.appendChild(row);
+      }
+      const reset = document.createElement("button");
+      reset.id = "reset";
+      reset.textContent = "Show all";
+      reset.addEventListener("click", () => { selected.clear(); update(); });
+      legend.lastChild.appendChild(reset);
+    }
+
+    // Click: show only this one. Shift + click: add or remove it
+    function toggle(label, additive) {
+      if (additive) {
+        selected.has(label) ? selected.delete(label) : selected.add(label);
+      } else if (selected.size === 1 && selected.has(label)) {
+        selected.clear();
+      } else {
+        selected.clear();
+        selected.add(label);
+      }
+      update();
+    }
+
+    function update() {
+      document.body.classList.toggle("dimmed", selected.size > 0);
+      document.querySelectorAll("[data-label]").forEach((node) => {
+        const active = selected.has(node.dataset.label);
+        node.classList.toggle("active", active);
+        // Move highlighted curves to the front so nothing covers them
+        if (active && node.tagName === "g") node.parentNode.appendChild(node);
+      });
+
+      // A short summary for each highlighted series
+      const lines = RESULTS.filter((s) => selected.has(s.label)).map((s) => {
+        const last = s.points[s.points.length - 1];
+        const lost = s.points.find((p) => p.error > 1);
+        return `<span style="color:${s.color}">●</span> <b>${s.label}</b>: ` +
+          `${last.time.toFixed(1)} µs at n = ${last.n}` +
+          (lost ? ` · no correct digits from n = ${lost.n}` : "");
+      });
+      document.getElementById("info").innerHTML = lines.join("<br>");
+    }
+
+    if (typeof RESULTS === "undefined") {
+      document.body.innerHTML += "<p>data.js not found. Run: node javascript/03_visualization/build_data.js</p>";
+    } else {
+      drawLegend();
+      const charts = document.getElementById("charts");
+      charts.appendChild(drawChart("error", "Relative error", "||x − x*|| / ||x*||"));
+      charts.appendChild(drawChart("time", "Execution time", "Time per solve (µs)"));
+    }
+  </script>
+</body>
+</html>
